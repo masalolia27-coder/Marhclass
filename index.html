@@ -1,0 +1,1153 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>سبورة الرياضيات التفاعلية</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="سبورة رياضيات تفاعلية طويلة للتدريس عن بعد. فيها منطقتان فوق بعض لعرض ملفات صورة أو PDF، مثل ملف قوانين وتحته سؤال. تحدد جزءًا من أي ملف وتسحبه إلى السبورة، ثم ترسم وتظلل وتنقل وتغيّر الحجم. أقلام وممحاة وأشكال هندسية ولوحة رموز رياضية للتوجيهي وخلفيات شبكة ومحاور وخط أعداد، بواجهة عربية.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap">
+<style>
+  /* Layout: toolbar on top; below it symbol palette | tall scrolling board | two stacked file areas (wide screens). Narrow screens stack everything. */
+  :root {
+    --bg: #edf0f4;
+    --bar: #ffffff;
+    --line: #d6dde5;
+    --fg: #1b2430;
+    --muted: #5a6675;
+    --accent: #2f5fd0;
+    --accent-soft: #e3ebfb;
+    --board: #fbfcfd;
+    --paperbg: #e4e9ef;
+    --ink: #1b2430;
+    --grid: #dce3ea;
+    --grid-strong: #aebbc9;
+    --c-blue: #2563eb;
+    --c-red: #d92d20;
+    --c-green: #15803d;
+    --c-orange: #d97706;
+    --c-purple: #7c3aed;
+    --c-yellow: #eab308;
+    --font-ui: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1418; --bar: #1a222a; --line: #2c3742; --fg: #e8edf2; --muted: #9aa7b4;
+      --accent: #7aa2ff; --accent-soft: #24324d; --board: #16221f; --paperbg: #0b0f12; --ink: #eef2ee;
+      --grid: #263733; --grid-strong: #43594f;
+      --c-blue: #6ea0ff; --c-red: #ff7a70; --c-green: #4ade80; --c-orange: #fbbf24; --c-purple: #b794ff; --c-yellow: #fde047;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1418; --bar: #1a222a; --line: #2c3742; --fg: #e8edf2; --muted: #9aa7b4;
+    --accent: #7aa2ff; --accent-soft: #24324d; --board: #16221f; --paperbg: #0b0f12; --ink: #eef2ee;
+    --grid: #263733; --grid-strong: #43594f;
+    --c-blue: #6ea0ff; --c-red: #ff7a70; --c-green: #4ade80; --c-orange: #fbbf24; --c-purple: #b794ff; --c-yellow: #fde047;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg); color: var(--fg); font-family: var(--font-ui); font-size: 14px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 12px;
+    overflow: hidden;
+  }
+  .app { height: 100%; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .bar {
+    background: var(--bar); border: 1px solid var(--line); border-radius: 12px;
+    padding: 8px 10px; display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: none;
+  }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; min-width: 0; }
+  .group { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; min-width: 0; }
+  .group + .group { padding-inline-start: 14px; border-inline-start: 1px solid var(--line); }
+  .group-label { color: var(--muted); font-size: 12px; margin-inline-end: 4px; }
+  button {
+    font: inherit; color: var(--fg); background: transparent; border: 1px solid transparent;
+    border-radius: 8px; padding: 6px 9px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    min-height: 34px;
+  }
+  button:hover { background: var(--accent-soft); }
+  button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  button:disabled { opacity: .4; cursor: default; background: transparent; }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button.primary:hover { filter: brightness(1.08); background: var(--accent); }
+  :root[data-theme="dark"] button.primary { color: #0f1418; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) button.primary { color: #0f1418; } }
+  svg.ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .swatch { width: 26px; height: 26px; min-height: 26px; padding: 0; border-radius: 50%; border: 2px solid var(--line); }
+  .swatch[aria-pressed="true"] { border-color: var(--fg); background: inherit; box-shadow: 0 0 0 2px var(--bar) inset; }
+  .swatch:hover { background: inherit; transform: scale(1.08); }
+  input[type="range"] { width: 90px; accent-color: var(--accent); }
+  .size-val { min-width: 2ch; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .danger.confirm { background: #fde8e6; color: #b42318; border-color: #b42318; }
+  :root[data-theme="dark"] .danger.confirm { background: #3a1d1b; color: #ff9a92; border-color: #ff9a92; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .danger.confirm { background: #3a1d1b; color: #ff9a92; border-color: #ff9a92; }
+  }
+  .vh { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; overflow: hidden; }
+
+  .main { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .palette {
+    background: var(--bar); border: 1px solid var(--line); border-radius: 12px; padding: 8px;
+    display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: none; max-height: 176px;
+  }
+  .cats { display: flex; gap: 4px; overflow-x: auto; flex: none; padding-bottom: 2px; }
+  .cats button { flex: none; font-size: 13px; min-height: 30px; padding: 3px 10px; border-color: var(--line); }
+  .symgrid { display: flex; flex-wrap: wrap; gap: 4px; overflow-y: auto; min-height: 0; align-content: flex-start; padding: 1px; }
+  .sym {
+    min-width: 38px; min-height: 38px; justify-content: center; padding: 4px 9px; font-size: 18px;
+    border-color: var(--line); user-select: none; -webkit-user-select: none; direction: ltr; unicode-bidi: plaintext;
+  }
+  .sym.wide { font-size: 14px; }
+  .drag-ghost {
+    position: fixed; z-index: 50; pointer-events: none; padding: 6px 12px; border-radius: 8px; font-size: 22px;
+    background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); font-family: var(--font-ui);
+    transform: translate(-50%, -50%);
+  }
+  .drag-ghost-img {
+    position: fixed; z-index: 60; pointer-events: none; transform: translate(-50%, -50%); opacity: .9;
+    outline: 2px dashed var(--accent); box-shadow: 0 6px 18px rgba(0,0,0,.3); background: #fff;
+  }
+
+  /* two stacked file areas */
+  .qpanel { display: flex; flex-direction: column; gap: 8px; min-width: 0; flex: none; height: min(56vh, 480px); }
+  .qsub {
+    flex: 1 1 0; min-height: 0; background: var(--bar); border: 1px solid var(--line); border-radius: 12px; padding: 6px 8px;
+    display: flex; flex-direction: column; gap: 4px; min-width: 0;
+  }
+  .qsub.collapsed { flex: none; }
+  .qsub.collapsed .qbody { display: none; }
+  .qtitle { display: flex; align-items: center; gap: 6px; flex: none; }
+  .qname { flex: 1; font-weight: 600; font-size: 13px; }
+  .qtitle button { min-height: 26px; padding: 0 8px; border-color: var(--line); }
+  .qbody { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 4px; }
+  .qline { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 6px; flex: none; min-width: 0; }
+  .qline button { min-height: 28px; padding: 2px 8px; font-size: 13px; }
+  .qline .pgnum, .qline .zoomv { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 4ch; text-align: center; font-size: 13px; }
+  .qview {
+    position: relative; flex: 1; min-height: 70px; overflow: auto; background: var(--paperbg); scrollbar-gutter: stable;
+    border: 1px solid var(--line); border-radius: 8px; overscroll-behavior: contain;
+  }
+  .qstage { position: relative; margin: 8px auto; background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.25); touch-action: none; }
+  .qstage canvas { position: absolute; left: 0; top: 0; display: block; }
+  .qsel { position: absolute; border: 2px dashed var(--accent); background: rgba(47,95,208,.14); cursor: grab; z-index: 2; }
+  .qempty {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 6px; padding: 8px; text-align: center; color: var(--muted); line-height: 1.6; font-size: 13px; overflow: auto;
+  }
+  .qe-title { font-size: 14px; color: var(--fg); font-weight: 600; }
+  .qhint { flex: none; color: var(--muted); font-size: 12px; min-height: 1.3em; }
+  @media (min-width: 900px) {
+    .main { flex-direction: row; }
+    .palette { width: 280px; max-height: none; }
+    .qpanel { width: clamp(330px, 38%, 560px); height: auto; }
+  }
+
+  .board-shell { position: relative; flex: 1; min-height: 200px; min-width: 0; }
+  .board-wrap {
+    position: absolute; inset: 0; background: var(--board); border: 1px solid var(--line);
+    border-radius: 12px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+  }
+  .board-shell.drop-target .board-wrap { outline: 3px dashed var(--accent); outline-offset: -4px; }
+  .page { position: relative; width: 100%; }
+  .page canvas { position: absolute; left: 0; top: 0; display: block; }
+  #cv { cursor: crosshair; touch-action: none; }
+  #textin {
+    position: absolute; z-index: 3; background: transparent; color: var(--ink);
+    border: 1px dashed var(--accent); border-radius: 4px; padding: 2px 4px; font-family: var(--font-ui);
+    outline: none; min-width: 120px; direction: auto;
+  }
+  .hint {
+    position: absolute; inset-inline-start: 14px; bottom: 10px; color: var(--muted); font-size: 12px; pointer-events: none;
+    background: var(--board); padding: 2px 8px; border-radius: 6px; opacity: .92; max-width: 70%;
+  }
+  .totop, .delsel {
+    position: absolute; background: var(--bar); border: 1px solid var(--line); box-shadow: 0 1px 4px rgba(0,0,0,.15);
+  }
+  .totop { inset-inline-end: 18px; bottom: 10px; }
+  .delsel { inset-inline-end: 18px; top: 10px; color: #b42318; }
+  :root[data-theme="dark"] .delsel { color: #ff9a92; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .delsel { color: #ff9a92; } }
+  @media (max-width: 640px) {
+    .group + .group { border-inline-start: 0; padding-inline-start: 0; }
+    button .lbl { display: none; }
+    .tools button { padding: 6px 8px; }
+  }
+  @media (prefers-reduced-motion: no-preference) { .swatch { transition: transform .12s; } }
+</style>
+
+<div class="app" dir="rtl" lang="ar">
+  <div class="bar">
+    <div class="row">
+      <div class="group tools" role="toolbar" aria-label="الأدوات">
+        <button data-tool="pen" aria-pressed="true" title="قلم"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20l1-4 11-11 3 3L8 19z"/></svg><span class="lbl">قلم</span></button>
+        <button data-tool="hl" aria-pressed="false" title="قلم تمييز"><svg class="ic" viewBox="0 0 24 24"><path d="M9 14l6-6 3 3-6 6H9z"/><path d="M5 21h9"/></svg><span class="lbl">تمييز</span></button>
+        <button data-tool="er" aria-pressed="false" title="ممحاة"><svg class="ic" viewBox="0 0 24 24"><path d="M5 14l7-8 6 6-5 6H8z"/><path d="M8 20h12"/></svg><span class="lbl">ممحاة</span></button>
+        <button data-tool="line" aria-pressed="false" title="خط مستقيم"><svg class="ic" viewBox="0 0 24 24"><path d="M5 19L19 5"/></svg><span class="lbl">خط</span></button>
+        <button data-tool="arrow" aria-pressed="false" title="سهم"><svg class="ic" viewBox="0 0 24 24"><path d="M5 19L19 5"/><path d="M10 5h9v9"/></svg><span class="lbl">سهم</span></button>
+        <button data-tool="rect" aria-pressed="false" title="مستطيل"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="6" width="14" height="12"/></svg><span class="lbl">مستطيل</span></button>
+        <button data-tool="ell" aria-pressed="false" title="دائرة / قطع ناقص"><svg class="ic" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="8" ry="6"/></svg><span class="lbl">دائرة</span></button>
+        <button data-tool="text" aria-pressed="false" title="كتابة بلوحة المفاتيح"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6h12M12 6v13M9 19h6"/></svg><span class="lbl">نص</span></button>
+        <button data-tool="move" aria-pressed="false" title="نقل صورة أو نص وتغيير حجم الصورة"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/></svg><span class="lbl">نقل</span></button>
+        <button data-tool="hand" aria-pressed="false" title="تمرير السبورة للأعلى والأسفل"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v16M8 8l4-4 4 4M8 16l4 4 4-4"/></svg><span class="lbl">تمرير</span></button>
+      </div>
+      <div class="group" role="group" aria-label="اللون">
+        <button class="swatch" data-color="ink" aria-pressed="true" title="أسود / أبيض" style="background:var(--ink)"></button>
+        <button class="swatch" data-color="--c-blue" aria-pressed="false" title="أزرق" style="background:var(--c-blue)"></button>
+        <button class="swatch" data-color="--c-red" aria-pressed="false" title="أحمر" style="background:var(--c-red)"></button>
+        <button class="swatch" data-color="--c-green" aria-pressed="false" title="أخضر" style="background:var(--c-green)"></button>
+        <button class="swatch" data-color="--c-orange" aria-pressed="false" title="برتقالي" style="background:var(--c-orange)"></button>
+        <button class="swatch" data-color="--c-yellow" aria-pressed="false" title="أصفر (للتظليل)" style="background:var(--c-yellow)"></button>
+        <button class="swatch" data-color="--c-purple" aria-pressed="false" title="بنفسجي" style="background:var(--c-purple)"></button>
+      </div>
+      <div class="group">
+        <label class="group-label" for="size">السماكة / حجم الرمز</label>
+        <input id="size" type="range" min="1" max="14" value="3">
+        <span class="size-val" id="sizeVal">3</span>
+      </div>
+      <div class="group">
+        <button id="undo" title="تراجع (Ctrl+Z)"><svg class="ic" viewBox="0 0 24 24"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 010 12" transform="translate(0 -4)"/></svg><span class="lbl">تراجع</span></button>
+        <button id="redo" title="إعادة (Ctrl+Y)"><svg class="ic" viewBox="0 0 24 24"><path d="M15 7l5 5-5 5"/><path d="M20 12H10a6 6 0 000 12" transform="translate(0 -4)"/></svg><span class="lbl">إعادة</span></button>
+        <button id="clear" class="danger" title="مسح السبورة"><svg class="ic" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg><span class="lbl" id="clearLbl">مسح الكل</span></button>
+      </div>
+    </div>
+    <div class="row">
+      <div class="group" role="group" aria-label="الخلفية">
+        <span class="group-label">الخلفية</span>
+        <button data-bg="blank" aria-pressed="false">فارغة</button>
+        <button data-bg="grid" aria-pressed="false">شبكة</button>
+        <button data-bg="dots" aria-pressed="false">نقاط</button>
+        <button data-bg="axes" aria-pressed="true">محاور إحداثية</button>
+        <button data-bg="numline" aria-pressed="false">خط الأعداد</button>
+      </div>
+      <div class="group">
+        <button id="palToggle" aria-pressed="true" title="إظهار أو إخفاء لوحة الرموز"><span style="font-size:17px">∑</span><span>لوحة الرموز</span></button>
+        <button id="qToggle" class="primary" aria-pressed="false" title="ملفات القوانين والأسئلة (صورة / PDF)">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg><span>القوانين والسؤال (صورة / PDF)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="palette" id="palette">
+      <div class="cats" id="cats" role="tablist" aria-label="أقسام الرموز"></div>
+      <div class="symgrid" id="symgrid"></div>
+    </div>
+
+    <div class="board-shell" id="shell">
+      <div class="board-wrap" id="wrap">
+        <div class="page" id="page">
+          <canvas id="bg" aria-hidden="true"></canvas>
+          <canvas id="cv" aria-label="سبورة الرسم"></canvas>
+        </div>
+      </div>
+      <div class="hint" id="hint"></div>
+      <button class="totop" id="toTop" title="العودة لأعلى السبورة" hidden>↑ للأعلى</button>
+      <button class="delsel" id="delSel" title="حذف العنصر المحدد (Delete)" hidden>حذف المحدد</button>
+    </div>
+
+    <div class="qpanel" id="qpanel" hidden>
+      <div class="qsub" id="qsub0"></div>
+      <div class="qsub" id="qsub1"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  try { document.documentElement.lang = 'ar'; } catch (e) {}
+  function $(id) { return document.getElementById(id); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  var U = 36; // one unit on the coordinate plane, in px
+  var wrap = $('wrap'), page = $('page'), shell = $('shell');
+  var bg = $('bg'), cv = $('cv');
+  var bctx = bg.getContext('2d'), ctx = cv.getContext('2d');
+  var cache = document.createElement('canvas'), cctx = cache.getContext('2d');
+  var W = 0, H = 0, VH = 0, dpr = 1, totalH = 0, maxH = 0, ox = 0, oy = 0;
+  var state = { tool: 'pen', color: 'ink', size: 3, bg: 'axes', stamp: null };
+  var objs = [], hist = [], redo = [], cur = null, drawing = false, activeInput = null, seeded = false;
+  var sel = null, mv = null, rbq = false;
+  var touches = {}, twoPan = false, panY = 0, mousePan = null;
+  var FONT = '"IBM Plex Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif';
+  var ARABIC = /[\u0590-\u08FF]/;
+  var PAPER = { 'ink': '#1b2430', '--c-blue': '#2563eb', '--c-red': '#d92d20', '--c-green': '#15803d', '--c-orange': '#d97706', '--c-purple': '#7c3aed', '--c-yellow': '#eab308' };
+
+  function tok(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  function resolve(c) { return c === 'ink' ? tok('--ink') : tok(c); }
+  function textSize(size) { return 16 + size * 3; }
+
+  /* ---------- drawing objects ---------- */
+  function strokePath(c, pts) {
+    c.beginPath();
+    if (pts.length === 1) { c.arc(pts[0][0], pts[0][1], c.lineWidth / 2, 0, Math.PI * 2); c.fillStyle = c.strokeStyle; c.fill(); return; }
+    c.moveTo(pts[0][0], pts[0][1]);
+    for (var i = 1; i < pts.length - 1; i++) {
+      var mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
+      c.quadraticCurveTo(pts[i][0], pts[i][1], mx, my);
+    }
+    var l = pts[pts.length - 1]; c.lineTo(l[0], l[1]); c.stroke();
+  }
+  function drawObj(c, o, paper) {
+    var K = function (x) { return paper ? (PAPER[x] || x) : resolve(x); };
+    c.save();
+    c.lineCap = 'round'; c.lineJoin = 'round';
+    if (o.t === 'pen') { c.strokeStyle = K(o.color); c.lineWidth = o.w; strokePath(c, o.pts); }
+    else if (o.t === 'hl') { c.globalAlpha = 0.35; c.strokeStyle = K(o.color); c.lineWidth = o.w * 4; c.lineCap = 'butt'; strokePath(c, o.pts); }
+    else if (o.t === 'er') { c.globalCompositeOperation = 'destination-out'; c.strokeStyle = '#000'; c.lineWidth = o.w * 5 + 6; strokePath(c, o.pts); }
+    else if (o.t === 'line' || o.t === 'arrow') {
+      c.strokeStyle = K(o.color); c.lineWidth = o.w;
+      c.beginPath(); c.moveTo(o.a[0], o.a[1]); c.lineTo(o.b[0], o.b[1]); c.stroke();
+      if (o.t === 'arrow') {
+        var ang = Math.atan2(o.b[1] - o.a[1], o.b[0] - o.a[0]), hl = o.hs || (10 + o.w * 2);
+        c.beginPath();
+        c.moveTo(o.b[0] - hl * Math.cos(ang - 0.45), o.b[1] - hl * Math.sin(ang - 0.45));
+        c.lineTo(o.b[0], o.b[1]);
+        c.lineTo(o.b[0] - hl * Math.cos(ang + 0.45), o.b[1] - hl * Math.sin(ang + 0.45));
+        c.stroke();
+      }
+    }
+    else if (o.t === 'rect') { c.strokeStyle = K(o.color); c.lineWidth = o.w; c.strokeRect(o.a[0], o.a[1], o.b[0] - o.a[0], o.b[1] - o.a[1]); }
+    else if (o.t === 'ell') {
+      c.strokeStyle = K(o.color); c.lineWidth = o.w; c.beginPath();
+      c.ellipse((o.a[0] + o.b[0]) / 2, (o.a[1] + o.b[1]) / 2, Math.abs(o.b[0] - o.a[0]) / 2, Math.abs(o.b[1] - o.a[1]) / 2, 0, 0, Math.PI * 2);
+      c.stroke();
+    }
+    else if (o.t === 'text') {
+      c.fillStyle = K(o.color); c.font = '500 ' + o.size + 'px ' + FONT;
+      c.direction = ARABIC.test(o.s) ? 'rtl' : 'ltr'; c.textAlign = 'left'; c.textBaseline = 'top';
+      c.fillText(o.s, o.x + 5, o.y + 3);
+    }
+    else if (o.t === 'img') { c.drawImage(o.img, o.x, o.y, o.w, o.h); }
+    c.restore();
+  }
+  function bounds(o) {
+    if (o.t === 'img') return { x: o.x, y: o.y, w: o.w, h: o.h };
+    return { x: o.x, y: o.y, w: measure(o.s, o.size) + 10, h: o.size + 8 };
+  }
+
+  /* ---------- layers ---------- */
+  function setupCanvas(c, cx) {
+    c.width = Math.max(1, Math.round(W * dpr)); c.height = Math.max(1, Math.round(H * dpr));
+    if (c.style) { c.style.width = W + 'px'; c.style.height = H + 'px'; }
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function rebuildCache() {
+    cctx.setTransform(1, 0, 0, 1, 0, 0); cctx.clearRect(0, 0, cache.width, cache.height);
+    cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    for (var i = 0; i < objs.length; i++) drawObj(cctx, objs[i]);
+  }
+  function drawSel() {
+    if (!sel || state.tool !== 'move') return;
+    var b = bounds(sel);
+    ctx.save(); ctx.setLineDash([6, 4]); ctx.lineWidth = 1.5; ctx.strokeStyle = tok('--accent');
+    ctx.strokeRect(b.x - 2, b.y - 2, b.w + 4, b.h + 4);
+    if (sel.t === 'img') { ctx.setLineDash([]); ctx.fillStyle = tok('--accent'); ctx.fillRect(b.x + b.w - 7, b.y + b.h - 7, 14, 14); }
+    ctx.restore();
+  }
+  function frame() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.drawImage(cache, 0, 0);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (cur) drawObj(ctx, cur);
+    drawSel();
+  }
+  function scheduleRebuild() {
+    if (rbq) return; rbq = true;
+    requestAnimationFrame(function () { rbq = false; rebuildCache(); frame(); });
+  }
+  function redrawAll() { rebuildCache(); frame(); drawBg(); }
+
+  function arrowHead(c, x, y, dx, dy) {
+    var s = 8; c.beginPath();
+    c.moveTo(x - dx * s - dy * s * 0.5, y - dy * s + dx * s * 0.5); c.lineTo(x, y);
+    c.lineTo(x - dx * s + dy * s * 0.5, y - dy * s - dx * s * 0.5); c.stroke();
+  }
+  function drawBg() {
+    bctx.setTransform(1, 0, 0, 1, 0, 0); bctx.clearRect(0, 0, bg.width, bg.height);
+    bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var grid = tok('--grid'), strong = tok('--grid-strong'), ink = tok('--ink'), muted = tok('--muted');
+    var cx = ox + 0.5, cy = oy + 0.5, x, y, k, m = state.bg;
+    if (m === 'grid' || m === 'axes') {
+      bctx.lineWidth = 1; bctx.strokeStyle = grid; bctx.beginPath();
+      var gx = m === 'axes' ? cx : 0.5, gy = m === 'axes' ? cy : 0.5;
+      for (x = gx - Math.floor(gx / U) * U; x < W; x += U) { bctx.moveTo(x, 0); bctx.lineTo(x, H); }
+      for (y = gy - Math.floor(gy / U) * U; y < H; y += U) { bctx.moveTo(0, y); bctx.lineTo(W, y); }
+      bctx.stroke();
+    }
+    if (m === 'dots') {
+      bctx.fillStyle = strong;
+      for (x = U / 2; x < W; x += U) for (y = U / 2; y < H; y += U) { bctx.beginPath(); bctx.arc(x, y, 1.4, 0, Math.PI * 2); bctx.fill(); }
+    }
+    if (m === 'axes') {
+      bctx.strokeStyle = ink; bctx.fillStyle = muted; bctx.lineWidth = 1.6; bctx.lineCap = 'round';
+      bctx.beginPath(); bctx.moveTo(6, cy); bctx.lineTo(W - 6, cy); bctx.moveTo(cx, H - 6); bctx.lineTo(cx, 6); bctx.stroke();
+      arrowHead(bctx, W - 6, cy, 1, 0); arrowHead(bctx, 6, cy, -1, 0);
+      arrowHead(bctx, cx, 6, 0, -1); arrowHead(bctx, cx, H - 6, 0, 1);
+      bctx.font = '11px ' + FONT; bctx.textBaseline = 'top'; bctx.direction = 'ltr';
+      bctx.textAlign = 'center';
+      for (k = -Math.floor(cx / U); k <= Math.floor((W - cx) / U); k++) {
+        if (k === 0 || cx + k * U < 14 || cx + k * U > W - 14) continue;
+        bctx.fillText(String(k), cx + k * U, cy + 4);
+      }
+      bctx.textAlign = 'right'; bctx.textBaseline = 'middle';
+      for (k = -Math.floor((H - cy) / U); k <= Math.floor(cy / U); k++) {
+        if (k === 0 || cy - k * U < 14 || cy - k * U > H - 14) continue;
+        bctx.fillText(String(k), cx - 5, cy - k * U);
+      }
+      bctx.textAlign = 'right'; bctx.textBaseline = 'top'; bctx.fillText('0', cx - 5, cy + 4);
+      bctx.fillStyle = ink; bctx.font = 'italic 600 15px ' + FONT;
+      bctx.textAlign = 'left'; bctx.textBaseline = 'bottom'; bctx.fillText('x', W - 18, cy - 6);
+      bctx.textAlign = 'left'; bctx.textBaseline = 'top'; bctx.fillText('y', cx + 8, 8);
+    }
+    if (m === 'numline') {
+      bctx.strokeStyle = ink; bctx.fillStyle = ink; bctx.lineWidth = 2; bctx.lineCap = 'round';
+      bctx.beginPath(); bctx.moveTo(10, cy); bctx.lineTo(W - 10, cy); bctx.stroke();
+      arrowHead(bctx, W - 10, cy, 1, 0); arrowHead(bctx, 10, cy, -1, 0);
+      bctx.font = '600 14px ' + FONT; bctx.textAlign = 'center'; bctx.textBaseline = 'top'; bctx.direction = 'ltr';
+      var step = U * 1.5;
+      for (k = -Math.floor((cx - 24) / step); k <= Math.floor((W - cx - 24) / step); k++) {
+        bctx.beginPath(); bctx.moveTo(cx + k * step, cy - 7); bctx.lineTo(cx + k * step, cy + 7); bctx.stroke();
+        bctx.fillText(String(k), cx + k * step, cy + 12);
+      }
+    }
+  }
+
+  /* The board is a tall scrolling page that grows as the teacher scrolls down. */
+  function layout(force) {
+    var cw = wrap.clientWidth, vh = wrap.clientHeight;
+    if (cw < 2 || vh < 2) return;
+    var nd = Math.min(window.devicePixelRatio || 1, 2);
+    if (!force && cw === W && vh === VH && nd === dpr) return;
+    dpr = nd; W = cw; VH = vh;
+    maxH = Math.max(vh * 2, Math.floor(16e6 / (W * dpr * dpr)));
+    if (!totalH) totalH = Math.min(vh * 3, maxH);
+    totalH = Math.max(vh, Math.min(totalH, maxH));
+    H = totalH; page.style.height = H + 'px';
+    setupCanvas(bg, bctx); setupCanvas(cv, ctx); setupCanvas(cache, cctx);
+    if (!seeded) { seeded = true; ox = Math.round(W / 2); oy = Math.round(vh / 2); seed(); }
+    redrawAll();
+  }
+  function maybeGrow() {
+    var st = wrap.scrollTop;
+    $('toTop').hidden = st < VH * 0.5;
+    if (H < maxH && st + VH > H - VH * 0.6) { totalH = Math.min(H + VH, maxH); layout(true); }
+  }
+  function seed() {
+    var pts = [], x;
+    for (x = -2.2; x <= 2.21; x += 0.1) pts.push([ox + x * U, oy - x * x * U]);
+    var a = { t: 'pen', pts: pts, color: '--c-blue', w: 3 };
+    var b = { t: 'text', x: ox + 2.3 * U, y: oy - 4.9 * U, s: 'y = x²', color: '--c-blue', size: 26 };
+    objs.push(a, b); hist.push({ k: 'add', o: a }, { k: 'add', o: b });
+  }
+
+  /* ---------- history ---------- */
+  function assign(o, s) { o.x = s.x; o.y = s.y; if (s.w !== undefined) { o.w = s.w; o.h = s.h; } }
+  function snap(o) { return o.t === 'img' ? { x: o.x, y: o.y, w: o.w, h: o.h } : { x: o.x, y: o.y }; }
+  function addObj(o) { objs.push(o); hist.push({ k: 'add', o: o }); redo = []; drawObj(cctx, o); }
+  function applyUndo(h) {
+    if (h.k === 'add') { h.idx = objs.indexOf(h.o); if (h.idx >= 0) objs.splice(h.idx, 1); }
+    else if (h.k === 'del') { objs.splice(Math.min(h.idx, objs.length), 0, h.o); }
+    else if (h.k === 'mv') { assign(h.o, h.from); }
+  }
+  function applyRedo(h) {
+    if (h.k === 'add') { objs.splice(h.idx >= 0 ? Math.min(h.idx, objs.length) : objs.length, 0, h.o); }
+    else if (h.k === 'del') { h.idx = objs.indexOf(h.o); if (h.idx >= 0) objs.splice(h.idx, 1); }
+    else if (h.k === 'mv') { assign(h.o, h.to); }
+  }
+  function afterHist() { sel = null; updateDel(); rebuildCache(); frame(); updateButtons(); }
+  function updateDel() { $('delSel').hidden = !(sel && state.tool === 'move'); }
+  function deleteSel() {
+    if (!sel) return;
+    var i = objs.indexOf(sel); if (i < 0) return;
+    objs.splice(i, 1); hist.push({ k: 'del', o: sel, idx: i }); redo = [];
+    sel = null; updateDel(); rebuildCache(); frame(); updateButtons();
+  }
+
+  /* ---------- pointer input ---------- */
+  function pos(e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  function avgTouchY() { var ids = Object.keys(touches), s = 0; ids.forEach(function (i) { s += touches[i]; }); return s / Math.max(1, ids.length); }
+  function hitTest(p) {
+    for (var i = objs.length - 1; i >= 0; i--) {
+      var o = objs[i]; if (o.t !== 'img' && o.t !== 'text') continue;
+      var b = bounds(o);
+      if (p[0] >= b.x && p[0] <= b.x + b.w && p[1] >= b.y && p[1] <= b.y + b.h) return o;
+    }
+    return null;
+  }
+
+  cv.addEventListener('pointerdown', function (e) {
+    if (e.button && e.button !== 0) return;
+    if (state.tool === 'hand') {
+      if (e.pointerType !== 'touch') { mousePan = { y: e.clientY, top: wrap.scrollTop }; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; }
+      return;
+    }
+    if (e.pointerType === 'touch') {
+      touches[e.pointerId] = e.clientY;
+      if (Object.keys(touches).length >= 2) {
+        drawing = false; cur = null; mv = null; frame();
+        twoPan = true; panY = avgTouchY(); return;
+      }
+    }
+    var p = pos(e);
+    if (state.tool === 'move') {
+      e.preventDefault();
+      if (sel && sel.t === 'img' && Math.hypot(p[0] - (sel.x + sel.w), p[1] - (sel.y + sel.h)) < 18) {
+        mv = { mode: 'resize', o: sel, from: snap(sel), ar: sel.w / sel.h };
+      } else {
+        var hit = hitTest(p); sel = hit;
+        if (hit) mv = { mode: 'move', o: hit, from: snap(hit), dx: p[0] - hit.x, dy: p[1] - hit.y };
+      }
+      if (mv) cv.setPointerCapture(e.pointerId);
+      updateDel(); frame(); return;
+    }
+    if (state.tool === 'stamp') { e.preventDefault(); placeText(state.stamp, p[0], p[1]); return; }
+    if (state.tool === 'text') { e.preventDefault(); openText(p[0], p[1], ''); return; }
+    commitText();
+    drawing = true; cv.setPointerCapture(e.pointerId);
+    var t = state.tool, o = { t: t, color: state.color, w: state.size };
+    if (t === 'pen' || t === 'hl' || t === 'er') o.pts = [p]; else { o.a = p; o.b = p; }
+    cur = o; frame();
+  });
+  cv.addEventListener('pointermove', function (e) {
+    if (mousePan) { wrap.scrollTop = mousePan.top - (e.clientY - mousePan.y); return; }
+    if (touches[e.pointerId] !== undefined) touches[e.pointerId] = e.clientY;
+    if (twoPan) { var a = avgTouchY(); wrap.scrollTop -= (a - panY); panY = a; return; }
+    if (mv) {
+      var q = pos(e);
+      if (mv.mode === 'move') { mv.o.x = q[0] - mv.dx; mv.o.y = q[1] - mv.dy; }
+      else { var nw = Math.max(30, q[0] - mv.o.x); mv.o.w = nw; mv.o.h = nw / mv.ar; }
+      scheduleRebuild(); return;
+    }
+    if (!drawing || !cur) return;
+    var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    if (!evs.length) evs = [e];
+    for (var i = 0; i < evs.length; i++) {
+      var p = pos(evs[i]);
+      if (cur.pts) cur.pts.push(p); else cur.b = p;
+    }
+    frame();
+  });
+  function endStroke() {
+    if (!drawing || !cur) return;
+    drawing = false;
+    var o = cur; cur = null;
+    var tiny = !o.pts && Math.abs(o.b[0] - o.a[0]) < 2 && Math.abs(o.b[1] - o.a[1]) < 2;
+    if (!tiny) addObj(o);
+    frame(); updateButtons();
+  }
+  function onUp(e) {
+    if (mousePan) { mousePan = null; cv.style.cursor = 'grab'; return; }
+    if (touches[e.pointerId] !== undefined) {
+      delete touches[e.pointerId];
+      if (Object.keys(touches).length < 2) twoPan = false;
+    }
+    if (mv) {
+      var o = mv.o, to = snap(o), f = mv.from;
+      if (to.x !== f.x || to.y !== f.y || to.w !== f.w) { hist.push({ k: 'mv', o: o, from: f, to: to }); redo = []; updateButtons(); }
+      mv = null; rebuildCache(); frame(); return;
+    }
+    endStroke();
+  }
+  cv.addEventListener('pointerup', onUp);
+  cv.addEventListener('pointercancel', onUp);
+  wrap.addEventListener('scroll', maybeGrow);
+  $('toTop').addEventListener('click', function () { wrap.scrollTo({ top: 0, behavior: 'smooth' }); });
+  $('delSel').addEventListener('click', deleteSel);
+
+  /* ---------- text ---------- */
+  function measure(s, size) {
+    cctx.save(); cctx.font = '500 ' + size + 'px ' + FONT; var w = cctx.measureText(s).width; cctx.restore(); return w;
+  }
+  function placeText(s, cx, cy) {
+    if (!s) return;
+    var size = textSize(state.size), w = measure(s, size);
+    var x = Math.max(0, Math.min(cx - w / 2 - 5, W - w - 10)), y = Math.max(0, Math.min(cy - size / 2 - 3, H - size - 8));
+    addObj({ t: 'text', x: x, y: y, s: s, color: state.color, size: size }); frame(); updateButtons();
+  }
+  function openText(x, y, initial) {
+    commitText();
+    var inp = document.createElement('input');
+    inp.id = 'textin'; inp.type = 'text'; inp.autocomplete = 'off'; inp.setAttribute('aria-label', 'اكتب على السبورة');
+    inp.value = initial || '';
+    var fs = textSize(state.size);
+    inp.style.left = Math.max(4, Math.min(x, W - 140)) + 'px'; inp.style.top = Math.max(4, Math.min(y, H - fs - 16)) + 'px';
+    inp.style.fontSize = fs + 'px'; inp.style.fontWeight = '500'; inp.style.color = resolve(state.color);
+    inp._x = parseFloat(inp.style.left); inp._y = parseFloat(inp.style.top); inp._fs = fs; inp._color = state.color;
+    function fit() { inp.style.width = Math.max(120, Math.min(measure(inp.value || ' ', fs) + 28, W - inp._x - 8)) + 'px'; }
+    inp.addEventListener('input', fit);
+    inp.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); commitText(); }
+      else if (e.key === 'Escape') { inp._cancel = true; commitText(); }
+      e.stopPropagation();
+    });
+    inp.addEventListener('blur', function () { setTimeout(function () { if (activeInput === inp) commitText(); }, 0); });
+    page.appendChild(inp); activeInput = inp; fit(); inp.focus();
+  }
+  function commitText() {
+    var inp = activeInput; if (!inp) return;
+    activeInput = null;
+    var s = inp.value.trim();
+    if (inp.parentNode) inp.parentNode.removeChild(inp);
+    if (s && !inp._cancel) {
+      addObj({ t: 'text', x: inp._x, y: inp._y, s: s, color: inp._color, size: inp._fs }); frame(); updateButtons();
+    }
+  }
+
+  /* ---------- symbol palette (Tawjihi mathematics) ---------- */
+  var CATS = [
+    { n: 'أساسيات', s: ['+', '−', '×', '÷', '±', '∓', '=', '≠', '≈', '<', '>', '≤', '≥', '(', ')', '[', ']', '{', '}', '|', '‖', '%', '‰', '°', '′', '″', '∞', 'π', 'e', '·', '…', '∴', '∵', '⇒', '⇔', '→', '←', '↑', '↓', '∝'] },
+    { n: 'أسس وجذور', s: ['x²', 'x³', 'xⁿ', 'x⁻¹', 'x⁻²', 'aᵇ', 'eˣ', 'aˣ', '⁰', '¹', '²', '³', '⁴', '⁵', '⁶', '⁷', '⁸', '⁹', 'ⁿ', '⁻', '⁺', '₀', '₁', '₂', '₃', '₄', '₅', '₆', '₇', '₈', '₉', 'ₙ', 'ₐ', 'ₖ', '√', '∛', '∜', '½', '⅓', '¼', '⅔', '¾', '―', '|x|', 'n!'] },
+    { n: 'حروف ومتغيرات', s: ['س', 'ص', 'ع', 'ك', 'م', 'ن', 'ر', 'أ', 'ب', 'جـ', 'د', 'هـ', 'ل', 'ق', 'ف', 'نق', 'x', 'y', 'z', 'a', 'b', 'c', 'n', 'k', 'r', 't', 'α', 'β', 'γ', 'δ', 'ε', 'θ', 'λ', 'μ', 'σ', 'φ', 'ω', 'ρ', 'τ', 'Δ', 'Σ', 'Ω', 'Π'] },
+    { n: 'دوال ولوغاريتمات', s: ['ق(س)', 'هـ(س)', 'ل(س)', 'ف(س)', 'f(x)', 'g(x)', 'h(x)', 'f⁻¹', 'f∘g', '(f∘g)(x)', '|x|', '↦', 'ℝ', 'ℕ', 'ℤ', 'ℚ', 'ℂ', 'ℝ⁺', 'ℝ⁻', 'ح', 'ط', 'ن', 'log', 'logₐ', 'log₁₀', 'ln', 'لو', 'eˣ', 'aˣ', 'ln x', 'e', 'D', 'R'] },
+    { n: 'نهايات واشتقاق', s: ['lim', 'نهـا', 'x→a', 'x→∞', 'x→−∞', 'x→a⁺', 'x→a⁻', 'h→0', '∞', '−∞', 'Δx', 'Δy', 'Δy/Δx', 'dx', 'dy', 'dy/dx', 'd/dx', 'd²y/dx²', 'f′(x)', 'f″(x)', 'ق′(س)', 'ق″(س)', '′', '″', '‴', '∂', 'f(x+h)−f(x)', '―', 'h', '0/0', '∞/∞'] },
+    { n: 'تكامل ومجاميع', s: ['∫', '∬', '∫ₐᵇ', '∫₀¹', '∫₀^π', '|ₐᵇ', '[ ]ₐᵇ', 'dx', 'dy', 'دس', 'دص', '+ C', '+ جـ', '∑', '∑ₖ₌₁ⁿ', '∑ₙ₌₁^∞', '∏', 'F(x)', 'F′(x)=f(x)', 'ln|x|', 'eˣ', '1/x', 'Δx', '∞', 'أ', 'ب'] },
+    { n: 'مثلثات', s: ['جا', 'جتا', 'ظا', 'ظتا', 'قا', 'قتا', 'sin', 'cos', 'tan', 'cot', 'sec', 'csc', 'sin⁻¹', 'cos⁻¹', 'tan⁻¹', 'جا⁻¹', 'جتا⁻¹', 'ظا⁻¹', 'sin²', 'cos²', 'tan²', 'θ', 'α', 'β', 'γ', 'φ', 'π', 'π/2', 'π/3', 'π/4', 'π/6', '2π', '°', '′', '″', '√2/2', '√3/2', '√3/3', '√3', 'sin²θ+cos²θ=1', '1+tan²θ=sec²θ', 'sin 2θ', 'cos 2θ', 'rad'] },
+    { n: 'هندسة وإحداثيات', s: ['∠', '△', '□', '○', '⊥', '∥', '≅', '∼', '⌒', '↔', 'AB', '|AB|', '‖v‖', '(x, y)', '(x₁, y₁)', '(x₂, y₂)', 'm =', 'd =', 'M(', 'نق', 'π نق²', '2π نق', 'u⃗', 'v⃗', 'a⃗', 'b⃗', 'AB⃗', 'i⃗', 'j⃗', 'k⃗', 'u·v', 'u×v', 'θ', '°', '(x−h)²+(y−k)²=r²', 'y = mx + c', 'x²/a² + y²/b² = 1', 'y² = 4ax'] },
+    { n: 'مجموعات ومنطق', s: ['∈', '∉', '⊂', '⊄', '⊆', '⊇', '∪', '∩', '∅', '∖', 'ℕ', 'ℤ', 'ℚ', 'ℝ', 'ℂ', 'ح', 'ط', 'ن', '∀', '∃', '∄', '∧', '∨', '¬', '⇒', '⇔', '∴', '∵', 'A′', 'Ā', '{ }', '[ ]', '] [', '[ [', '] ]', 'n(A)', 'A×B', '|'] },
+    { n: 'إحصاء واحتمالات', s: ['n!', 'ⁿPᵣ', 'ⁿCᵣ', 'nPr', 'nCr', 'C(n, r)', 'P(A)', 'P(A∪B)', 'P(A∩B)', 'P(A|B)', 'P(A′)', 'Ā', 'x̄', 'μ', 'σ', 'σ²', 'Σx', 'Σx²', 'Σf', 'E(X)', 'Var(X)', 'X ~', 'n(S)', 'n(A)', 'S', '∅', '%', '‰', 'Q₁', 'Q₃', 'IQR'] },
+    { n: 'متتاليات ومصفوفات ومركبة', s: ['aₙ', 'a₁', 'a₂', 'aₙ₊₁', 'Sₙ', 'd', 'r', 'n', '∑', '∞', 'aₙ = a₁ + (n−1)d', 'aₙ = a₁·rⁿ⁻¹', 'Sₙ = n/2 (a₁ + aₙ)', 'i', 'i² = −1', 'z', 'z̄', '|z|', 'Re(z)', 'Im(z)', 'arg(z)', 'a + bi', 'cis θ', 'r(cosθ + i sinθ)', 'eⁱᶿ', 'det', '|A|', 'A⁻¹', 'Aᵀ', 'I', '⎡', '⎢', '⎣', '⎤', '⎥', '⎦'] },
+    { n: 'قوانين', s: ['x = (−b ± √(b²−4ac)) / 2a', 'Δ = b² − 4ac', '(a+b)² = a² + 2ab + b²', '(a−b)² = a² − 2ab + b²', 'a² − b² = (a−b)(a+b)', 'a³ ± b³ = (a ± b)(a² ∓ ab + b²)', 'd = √((x₂−x₁)² + (y₂−y₁)²)', 'm = (y₂−y₁)/(x₂−x₁)', 'logₐ(xy) = logₐx + logₐy', 'logₐ x = ln x / ln a', '(f·g)′ = f′g + fg′', '(f/g)′ = (f′g − fg′)/g²', '(f∘g)′ = f′(g(x))·g′(x)', '∫ xⁿ dx = xⁿ⁺¹/(n+1) + C', '(xⁿ)′ = n·xⁿ⁻¹', '(sin x)′ = cos x', '(cos x)′ = −sin x', '(eˣ)′ = eˣ', '(ln x)′ = 1/x'] }
+  ];
+  var catsEl = $('cats'), gridEl = $('symgrid');
+  var ghost = null, dragSym = null;
+
+  function renderCat(i) {
+    Array.prototype.forEach.call(catsEl.children, function (b, j) { b.setAttribute('aria-pressed', String(j === i)); });
+    gridEl.innerHTML = ''; gridEl.scrollTop = 0;
+    CATS[i].s.forEach(function (s) {
+      var b = document.createElement('button'); b.className = 'sym' + (s.length > 6 ? ' wide' : ''); b.type = 'button';
+      b.textContent = s; b.title = 'اسحبه إلى السبورة أو اضغط عليه ثم اضغط على السبورة'; b.dataset.s = s;
+      b.setAttribute('aria-pressed', String(state.tool === 'stamp' && state.stamp === s));
+      b.addEventListener('mousedown', function (e) { e.preventDefault(); });
+      b.addEventListener('pointerdown', function (e) {
+        if (e.button && e.button !== 0) return;
+        dragSym = { s: s, x0: e.clientX, y0: e.clientY, moved: false, id: e.pointerId };
+        try { b.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      b.addEventListener('pointermove', function (e) {
+        if (!dragSym || dragSym.id !== e.pointerId) return;
+        if (!dragSym.moved && Math.hypot(e.clientX - dragSym.x0, e.clientY - dragSym.y0) > 8) {
+          dragSym.moved = true; ghost = document.createElement('div'); ghost.className = 'drag-ghost'; ghost.textContent = s;
+          document.body.appendChild(ghost);
+        }
+        if (ghost) { ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px'; }
+      });
+      function finish(e, ok) {
+        if (!dragSym || dragSym.id !== e.pointerId) return;
+        var d = dragSym; dragSym = null;
+        if (ghost) { ghost.remove(); ghost = null; }
+        if (!ok) return;
+        if (d.moved) {
+          var r = cv.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
+          if (e.clientX >= wr.left && e.clientX <= wr.right && e.clientY >= wr.top && e.clientY <= wr.bottom) {
+            commitText(); placeText(d.s, e.clientX - r.left, e.clientY - r.top);
+          }
+        } else if (activeInput) {
+          var i2 = activeInput; i2.setRangeText(d.s, i2.selectionStart, i2.selectionEnd, 'end');
+          i2.dispatchEvent(new Event('input')); i2.focus();
+        } else {
+          armStamp(d.s);
+        }
+      }
+      b.addEventListener('pointerup', function (e) { finish(e, true); });
+      b.addEventListener('pointercancel', function (e) { finish(e, false); });
+      gridEl.appendChild(b);
+    });
+  }
+  CATS.forEach(function (c, i) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = c.n; b.setAttribute('role', 'tab');
+    b.addEventListener('click', function () { renderCat(i); });
+    catsEl.appendChild(b);
+  });
+  function armStamp(s) {
+    commitText();
+    state.stamp = s; setTool('stamp');
+    Array.prototype.forEach.call(gridEl.children, function (b) { b.setAttribute('aria-pressed', String(b.dataset.s === s)); });
+    hintEl.textContent = 'اضغط في أي مكان على السبورة لوضع الرمز: ' + s;
+  }
+
+  /* ---------- placing a cropped piece on the board ---------- */
+  function placeImageAt(t, px, py, gw, gh) {
+    commitText();
+    var s = Math.min(1, (W - 24) / gw), w = gw * s, h = gh * s;
+    var o = { t: 'img', img: t, w: w, h: h, x: clamp(px - w / 2, 0, Math.max(0, W - w)), y: clamp(py - h / 2, 0, Math.max(0, H - h)) };
+    addObj(o); frame(); updateButtons();
+    wrap.scrollTo({ top: Math.max(0, o.y - 40), behavior: 'smooth' });
+  }
+  function overBoard(e) {
+    var r = wrap.getBoundingClientRect();
+    return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+  }
+
+  /* ---------- file areas: image / PDF viewers (two, stacked) ---------- */
+  var DOCW = 1000; // every page is 1000 document units wide; the viewer scales it to fit
+  var narrowMQ = window.matchMedia('(max-width: 899px)');
+  var qpanels = [], activeQ = null, pdfLibPromise = null;
+
+  function loadPdfLib() {
+    if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+    if (pdfLibPromise) return pdfLibPromise;
+    pdfLibPromise = new Promise(function (res, rej) {
+      var s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+      s.onload = function () {
+        if (window.pdfjsLib) {
+          window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          res(window.pdfjsLib);
+        } else rej(new Error('no pdfjs'));
+      };
+      s.onerror = function () { rej(new Error('load')); };
+      document.head.appendChild(s);
+    });
+    pdfLibPromise.catch(function () { pdfLibPromise = null; });
+    return pdfLibPromise;
+  }
+
+  var QTPL =
+    '<div class="qtitle"><span class="qname" data-q="name"></span><button data-q="collapse" title="طي هذه المنطقة أو فتحها" aria-pressed="false">▾</button></div>' +
+    '<div class="qbody">' +
+      '<div class="qline">' +
+        '<button class="primary" data-q="upload">رفع صورة أو PDF</button>' +
+        '<input class="vh" type="file" data-q="file" accept="image/*,application/pdf" aria-label="اختيار ملف">' +
+        '<span class="qline" data-q="pager" hidden><button data-q="prev" title="الصفحة السابقة">‹</button><span class="pgnum" data-q="pgnum">1 / 1</span><button data-q="next" title="الصفحة التالية">›</button></span>' +
+        '<span class="qline"><button data-q="zout" title="تصغير">−</button><span class="zoomv" data-q="zv">100%</span><button data-q="zin" title="تكبير">+</button></span>' +
+        '<button data-q="clear" title="إزالة الملف من هذه المنطقة">إزالة</button>' +
+      '</div>' +
+      '<div class="qline" role="group" aria-label="وضع العمل">' +
+        '<button data-qmode="select" aria-pressed="true" title="حدّد جزءًا ثم أمسكه وأفلته على السبورة">تحديد وسحب</button>' +
+        '<button data-qmode="draw" aria-pressed="false" title="ارسم وظلّل على الملف">رسم وتظليل</button>' +
+        '<button data-qmode="scroll" aria-pressed="false" title="تحريك الصفحة">تمرير</button>' +
+        '<button data-q="undo" title="تراجع عن آخر رسم هنا">↶</button>' +
+        '<button data-q="redo" title="إعادة">↷</button>' +
+      '</div>' +
+      '<div class="qview" dir="ltr" data-q="view">' +
+        '<div class="qstage" data-q="stage" hidden>' +
+          '<canvas data-q="page" aria-label="صفحة الملف"></canvas><canvas data-q="ann" aria-hidden="true"></canvas>' +
+          '<div class="qsel" data-q="sel" hidden></div>' +
+        '</div>' +
+        '<div class="qempty" data-q="empty" dir="rtl">' +
+          '<div class="qe-title" data-q="etitle"></div>' +
+          '<div>صورة أو ملف PDF. اسحب الملف وأفلته هنا، أو الصق صورة بـ Ctrl+V.</div>' +
+          '<div class="qline" style="justify-content:center"><button class="primary" data-q="upload2">اختيار ملف</button><button data-q="sample">تحميل نموذج تجريبي</button></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="qline" data-q="actions" hidden><button class="primary" data-q="place">وضع الجزء المحدد على السبورة</button><button data-q="drop">إلغاء التحديد</button></div>' +
+      '<div class="qhint" data-q="hint"></div>' +
+    '</div>';
+
+  var modeHints = {
+    select: 'اسحب لتحديد جزء، ثم أمسك الجزء المحدد وأفلته داخل السبورة.',
+    draw: 'ارسم أو ظلّل بالأداة واللون المختارين في الشريط العلوي.',
+    scroll: 'اسحب لتحريك الصفحة، أو استخدم عجلة الفأرة.'
+  };
+
+  function createQPanel(host, idx, cfg) {
+    host.innerHTML = QTPL;
+    function g(n) { return host.querySelector('[data-q="' + n + '"]'); }
+    var qview = g('view'), qstage = g('stage'), qpage = g('page'), qann = g('ann'), qselEl = g('sel');
+    var qpctx = qpage.getContext('2d'), qactx = qann.getContext('2d');
+    var qdoc = null, qpageIdx = 0, zf = 1, qfit = 0.45, qzoom = 0.45, qbaseH = 0, qdpr = 1, qmode = 'select';
+    var qsel = null, qdrag = null, qcur = null, qrender = null, qanns = {}, qtoken = 0, qghost = null;
+    g('name').textContent = cfg.name; g('etitle').textContent = cfg.empty;
+
+    function hint(t) { g('hint').textContent = t || ''; }
+    function annSet() { return qanns[qpageIdx] || (qanns[qpageIdx] = { objs: [], redo: [] }); }
+    function qpos(e) { var r = qstage.getBoundingClientRect(); return [(e.clientX - r.left) / qzoom, (e.clientY - r.top) / qzoom]; }
+
+    function layoutCanvases() {
+      qdpr = Math.min(window.devicePixelRatio || 1, 2);
+      var cw = Math.round(DOCW * qzoom), ch = Math.round(qbaseH * qzoom);
+      while (cw * ch * qdpr * qdpr > 16e6 && qdpr > 1) qdpr = Math.max(1, qdpr - 0.5);
+      [qpage, qann].forEach(function (c) {
+        c.width = Math.max(1, Math.round(cw * qdpr)); c.height = Math.max(1, Math.round(ch * qdpr));
+        c.style.width = cw + 'px'; c.style.height = ch + 'px';
+      });
+      qstage.style.width = cw + 'px'; qstage.style.height = ch + 'px';
+    }
+    function annRender() {
+      qactx.setTransform(1, 0, 0, 1, 0, 0); qactx.clearRect(0, 0, qann.width, qann.height);
+      var k = qdpr * qzoom; qactx.setTransform(k, 0, 0, k, 0, 0);
+      var A = annSet();
+      A.objs.forEach(function (o) { drawObj(qactx, o, true); });
+      if (qcur) drawObj(qactx, qcur, true);
+    }
+    function updateSel() {
+      var selecting = qdrag && qdrag.kind === 'sel';
+      if (!qsel) { qselEl.hidden = true; g('actions').hidden = true; return; }
+      qselEl.hidden = false;
+      qselEl.style.left = qsel.x * qzoom + 'px'; qselEl.style.top = qsel.y * qzoom + 'px';
+      qselEl.style.width = qsel.w * qzoom + 'px'; qselEl.style.height = qsel.h * qzoom + 'px';
+      g('actions').hidden = !!selecting;
+    }
+    function syncUi() {
+      g('zv').textContent = Math.round(zf * 100) + '%';
+      var multi = qdoc && qdoc.type === 'pdf' && qdoc.n > 1;
+      g('pager').hidden = !multi;
+      if (multi) {
+        g('pgnum').textContent = (qpageIdx + 1) + ' / ' + qdoc.n;
+        g('prev').disabled = qpageIdx <= 0; g('next').disabled = qpageIdx >= qdoc.n - 1;
+      }
+      var A = qdoc ? annSet() : { objs: [], redo: [] };
+      g('undo').disabled = !A.objs.length; g('redo').disabled = !A.redo.length;
+    }
+    function paintPage() {
+      var tk = ++qtoken;
+      layoutCanvases();
+      qpctx.setTransform(1, 0, 0, 1, 0, 0); qpctx.fillStyle = '#fff'; qpctx.fillRect(0, 0, qpage.width, qpage.height);
+      annRender(); updateSel();
+      if (!qdoc) return;
+      if (qdoc.type === 'img') { qpctx.imageSmoothingQuality = 'high'; qpctx.drawImage(qdoc.img, 0, 0, qpage.width, qpage.height); return; }
+      qdoc.pdf.getPage(qpageIdx + 1).then(function (pg) {
+        if (tk !== qtoken) return;
+        var v0 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: qpage.width / v0.width });
+        if (qrender) { try { qrender.cancel(); } catch (e) {} }
+        qrender = pg.render({ canvasContext: qpctx, viewport: vp });
+        return qrender.promise;
+      }).catch(function (err) {
+        if (err && err.name === 'RenderingCancelledException') return;
+        hint('تعذّر عرض الصفحة.');
+      });
+    }
+    function refit() {
+      var w = qview.clientWidth - 24;
+      if (w < 60) return;
+      var nf = w / DOCW;
+      if (Math.abs(nf - qfit) < 0.002) return;
+      qfit = nf; qzoom = qfit * zf;
+      if (qdoc) { paintPage(); syncUi(); }
+    }
+    function showPage(i) {
+      qpageIdx = i; qsel = null;
+      if (qdoc.type === 'img') { qbaseH = DOCW * qdoc.h / qdoc.w; paintPage(); syncUi(); }
+      else {
+        qdoc.pdf.getPage(i + 1).then(function (pg) {
+          var v = pg.getViewport({ scale: 1 }); qbaseH = DOCW * v.height / v.width; paintPage(); syncUi();
+        }).catch(function () { hint('تعذّر عرض هذه الصفحة.'); });
+      }
+    }
+    function setDoc(d) {
+      qdoc = d; qanns = {}; qsel = null; zf = 1; qpageIdx = 0;
+      g('empty').hidden = true; qstage.hidden = false;
+      var w = qview.clientWidth - 24; if (w >= 60) qfit = w / DOCW;
+      qzoom = qfit * zf;
+      qview.scrollTop = 0; qview.scrollLeft = 0;
+      showPage(0); hint(modeHints[qmode]);
+    }
+    function clearDoc() {
+      qdoc = null; qanns = {}; qsel = null; qtoken++; qstage.hidden = true; g('empty').hidden = false;
+      updateSel(); syncUi(); hint('');
+    }
+    function loadFile(f) {
+      if (!f) return;
+      openQ(true);
+      hint('جارٍ تحميل الملف…');
+      if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name || '')) {
+        loadPdfLib().then(function (lib) {
+          return f.arrayBuffer().then(function (buf) { return lib.getDocument({ data: buf }).promise; });
+        }).then(function (pdf) { setDoc({ type: 'pdf', pdf: pdf, n: pdf.numPages }); })
+          .catch(function () { hint('تعذّر فتح ملف PDF. جرّب التقاط الصفحة كصورة ورفعها.'); });
+      } else if ((f.type || '').indexOf('image/') === 0) {
+        var url = URL.createObjectURL(f), img = new Image();
+        img.onload = function () { setDoc({ type: 'img', img: img, w: img.naturalWidth, h: img.naturalHeight }); };
+        img.onerror = function () { hint('تعذّر فتح الصورة. جرّب صيغة PNG أو JPG.'); };
+        img.src = url;
+      } else {
+        hint('نوع الملف غير مدعوم. اختر صورة أو ملف PDF.');
+      }
+    }
+    function setMode(m) {
+      qmode = m;
+      host.querySelectorAll('[data-qmode]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.qmode === m)); });
+      qstage.style.touchAction = m === 'scroll' ? 'auto' : 'none';
+      qstage.style.cursor = m === 'scroll' ? 'grab' : 'crosshair';
+      if (qdoc) hint(modeHints[m]);
+    }
+    function crop() {
+      if (!qsel) return null;
+      var k = qdpr * qzoom, sx = Math.round(qsel.x * k), sy = Math.round(qsel.y * k);
+      var sw = Math.max(1, Math.round(qsel.w * k)), sh = Math.max(1, Math.round(qsel.h * k));
+      var t = document.createElement('canvas'); t.width = sw; t.height = sh;
+      var c = t.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, sw, sh);
+      c.drawImage(qpage, sx, sy, sw, sh, 0, 0, sw, sh);
+      c.drawImage(qann, sx, sy, sw, sh, 0, 0, sw, sh);
+      return t;
+    }
+    function zoomBy(d) {
+      if (!qdoc) return;
+      zf = clamp(Math.round((zf + d) * 100) / 100, 0.5, 3);
+      qzoom = qfit * zf; paintPage(); syncUi();
+    }
+
+    /* wiring */
+    host.querySelectorAll('[data-qmode]').forEach(function (b) { b.addEventListener('click', function () { setMode(b.dataset.qmode); }); });
+    g('upload').addEventListener('click', function () { g('file').click(); });
+    g('upload2').addEventListener('click', function () { g('file').click(); });
+    g('file').addEventListener('change', function (e) { var f = e.target.files && e.target.files[0]; if (f) loadFile(f); e.target.value = ''; });
+    g('sample').addEventListener('click', function () { setDoc(sampleDoc(cfg.sample)); });
+    g('prev').addEventListener('click', function () { if (qdoc && qpageIdx > 0) showPage(qpageIdx - 1); });
+    g('next').addEventListener('click', function () { if (qdoc && qpageIdx < qdoc.n - 1) showPage(qpageIdx + 1); });
+    g('zin').addEventListener('click', function () { zoomBy(0.25); });
+    g('zout').addEventListener('click', function () { zoomBy(-0.25); });
+    g('clear').addEventListener('click', clearDoc);
+    g('undo').addEventListener('click', function () { if (!qdoc) return; var A = annSet(); if (A.objs.length) { A.redo.push(A.objs.pop()); annRender(); syncUi(); } });
+    g('redo').addEventListener('click', function () { if (!qdoc) return; var A = annSet(); if (A.redo.length) { A.objs.push(A.redo.pop()); annRender(); syncUi(); } });
+    g('drop').addEventListener('click', function () { qsel = null; updateSel(); });
+    g('place').addEventListener('click', function () {
+      var t = crop(); if (!t) return;
+      placeImageAt(t, W / 2, wrap.scrollTop + VH / 2, qsel.w * qzoom, qsel.h * qzoom);
+    });
+    g('collapse').addEventListener('click', function () {
+      var c = host.classList.toggle('collapsed');
+      g('collapse').textContent = c ? '▸' : '▾'; g('collapse').setAttribute('aria-pressed', String(c));
+      if (!c) setTimeout(refit, 0);
+    });
+    host.addEventListener('pointerdown', function () { activeQ = api; }, true);
+    host.addEventListener('dragover', function (e) { e.preventDefault(); });
+    host.addEventListener('drop', function (e) {
+      var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) { e.preventDefault(); loadFile(f); }
+    });
+    if (window.ResizeObserver) new ResizeObserver(refit).observe(qview);
+
+    qstage.addEventListener('pointerdown', function (e) {
+      if (!qdoc || (e.button && e.button !== 0)) return;
+      var p = qpos(e);
+      if (qmode === 'scroll') {
+        if (e.pointerType !== 'touch') {
+          qdrag = { kind: 'pan', x: e.clientX, y: e.clientY, l: qview.scrollLeft, t: qview.scrollTop };
+          qstage.setPointerCapture(e.pointerId); qstage.style.cursor = 'grabbing';
+        }
+        return;
+      }
+      if (qmode === 'draw') {
+        var t = state.tool;
+        if (['pen', 'hl', 'er', 'line', 'arrow', 'rect', 'ell'].indexOf(t) < 0) t = 'pen';
+        var o = { t: t, color: state.color, w: state.size / qzoom, hs: (10 + state.size * 2) / qzoom };
+        if (t === 'pen' || t === 'hl' || t === 'er') o.pts = [p]; else { o.a = p; o.b = p; }
+        qcur = o; qdrag = { kind: 'ann', id: e.pointerId }; qstage.setPointerCapture(e.pointerId); annRender(); return;
+      }
+      if (qsel && p[0] >= qsel.x && p[0] <= qsel.x + qsel.w && p[1] >= qsel.y && p[1] <= qsel.y + qsel.h) {
+        var c = crop(); if (!c) return;
+        qdrag = { kind: 'payload', id: e.pointerId, c: c, w: qsel.w * qzoom, h: qsel.h * qzoom, x0: e.clientX, y0: e.clientY, moved: false };
+        qstage.setPointerCapture(e.pointerId); return;
+      }
+      var x0 = clamp(p[0], 0, DOCW), y0 = clamp(p[1], 0, qbaseH);
+      qdrag = { kind: 'sel', id: e.pointerId, x0: x0, y0: y0 };
+      qsel = { x: x0, y: y0, w: 0, h: 0 };
+      qstage.setPointerCapture(e.pointerId); updateSel();
+    });
+    qstage.addEventListener('pointermove', function (e) {
+      if (!qdrag) return;
+      if (qdrag.kind === 'pan') { qview.scrollLeft = qdrag.l - (e.clientX - qdrag.x); qview.scrollTop = qdrag.t - (e.clientY - qdrag.y); return; }
+      if (qdrag.kind === 'sel') {
+        var p = qpos(e), x1 = clamp(p[0], 0, DOCW), y1 = clamp(p[1], 0, qbaseH);
+        qsel = { x: Math.min(qdrag.x0, x1), y: Math.min(qdrag.y0, y1), w: Math.abs(x1 - qdrag.x0), h: Math.abs(y1 - qdrag.y0) };
+        updateSel(); return;
+      }
+      if (qdrag.kind === 'ann' && qcur) {
+        var evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+        if (!evs.length) evs = [e];
+        for (var i = 0; i < evs.length; i++) { var q = qpos(evs[i]); if (qcur.pts) qcur.pts.push(q); else qcur.b = q; }
+        annRender(); return;
+      }
+      if (qdrag.kind === 'payload') {
+        if (!qdrag.moved && Math.hypot(e.clientX - qdrag.x0, e.clientY - qdrag.y0) > 6) {
+          qdrag.moved = true;
+          qghost = qdrag.c; qghost.className = 'drag-ghost-img';
+          qghost.style.width = qdrag.w + 'px'; qghost.style.height = qdrag.h + 'px';
+          document.body.appendChild(qghost);
+        }
+        if (qghost) {
+          qghost.style.left = e.clientX + 'px'; qghost.style.top = e.clientY + 'px';
+          shell.classList.toggle('drop-target', overBoard(e));
+        }
+      }
+    });
+    function endDrag(e, ok) {
+      if (!qdrag) return;
+      var d = qdrag; qdrag = null;
+      qstage.style.cursor = qmode === 'scroll' ? 'grab' : 'crosshair';
+      if (d.kind === 'sel') {
+        if (!qsel || qsel.w < 8 || qsel.h < 8) qsel = null;
+        updateSel();
+      } else if (d.kind === 'ann') {
+        if (qcur && ok) { var A = annSet(); A.objs.push(qcur); A.redo = []; }
+        qcur = null; annRender(); syncUi();
+      } else if (d.kind === 'payload') {
+        shell.classList.remove('drop-target');
+        if (qghost) { qghost.remove(); qghost = null; }
+        if (ok && d.moved && overBoard(e)) {
+          var r = cv.getBoundingClientRect();
+          placeImageAt(d.c, e.clientX - r.left, e.clientY - r.top, d.w, d.h);
+        }
+        d.c.className = ''; d.c.removeAttribute('style');
+      }
+    }
+    qstage.addEventListener('pointerup', function (e) { endDrag(e, true); });
+    qstage.addEventListener('pointercancel', function (e) { endDrag(e, false); });
+
+    setMode('select'); syncUi();
+    var api = { setDoc: setDoc, loadFile: loadFile, hasDoc: function () { return !!qdoc; }, annRender: annRender, refit: refit };
+    return api;
+  }
+
+  /* ---------- sample documents (laws above, a question below) ---------- */
+  function imgDoc(c) { return { type: 'img', img: c, w: c.width, h: c.height }; }
+  function sampleCanvas(kind) {
+    var w = 1000, h = kind === 'laws' ? 800 : 640;
+    var c = document.createElement('canvas'); c.width = w; c.height = h;
+    var x = c.getContext('2d');
+    x.fillStyle = '#fff'; x.fillRect(0, 0, w, h);
+    x.strokeStyle = '#cfd6df'; x.lineWidth = 2; x.strokeRect(8, 8, w - 16, h - 16);
+    x.fillStyle = kind === 'laws' ? '#1d4ed8' : '#b42318'; x.fillRect(8, 8, w - 16, 74);
+    x.fillStyle = '#fff'; x.textBaseline = 'middle';
+    x.font = '700 36px ' + FONT; x.direction = 'rtl'; x.textAlign = 'right';
+    x.fillText(kind === 'laws' ? 'قوانين الاشتقاق' : 'سؤال', w - 36, 47);
+    x.font = '500 22px ' + FONT; x.direction = 'rtl'; x.textAlign = 'left';
+    x.fillText('نموذج تجريبي', 36, 47);
+    var MATH = '600 36px "Segoe UI","Noto Sans","DejaVu Sans",system-ui,sans-serif';
+    if (kind === 'laws') {
+      var rows = [
+        ['مشتقة الثابت', '(c)′ = 0'],
+        ['قاعدة القوة', '(xⁿ)′ = n·xⁿ⁻¹'],
+        ['الجمع والطرح', '(f ± g)′ = f′ ± g′'],
+        ['قاعدة الضرب', '(f·g)′ = f′·g + f·g′'],
+        ['قاعدة القسمة', '(f/g)′ = (f′·g − f·g′) / g²'],
+        ['قاعدة السلسلة', '(f∘g)′ = f′(g(x))·g′(x)'],
+        ['الاقترانات المثلثية', '(sin x)′ = cos x ,  (cos x)′ = −sin x'],
+        ['الأسي واللوغاريتمي', '(eˣ)′ = eˣ ,  (ln x)′ = 1/x']
+      ];
+      rows.forEach(function (r, i) {
+        var y = 132 + i * 83;
+        x.fillStyle = i % 2 ? '#f6f8fb' : '#fff'; x.fillRect(20, y - 38, w - 40, 76);
+        x.fillStyle = '#4b5565'; x.font = '500 27px ' + FONT; x.direction = 'rtl'; x.textAlign = 'right';
+        x.fillText(r[0], w - 40, y);
+        x.fillStyle = '#111827'; x.font = MATH; x.direction = 'ltr'; x.textAlign = 'left';
+        x.fillText(r[1], 40, y);
+      });
+    } else {
+      x.fillStyle = '#111827'; x.font = '600 30px ' + FONT; x.direction = 'rtl'; x.textAlign = 'right';
+      x.fillText('جد مشتقة كل اقتران مما يأتي باستخدام القوانين:', w - 40, 135);
+      var qs = ['1)   f(x) = 3x⁴ − 5x² + 7', '2)   g(x) = x²·sin x', '3)   h(x) = (x² + 1) / (x − 3)', '4)   k(x) = (2x + 1)⁵', '5)   m(x) = eˣ·ln x'];
+      qs.forEach(function (t, i) {
+        x.fillStyle = '#111827'; x.font = MATH; x.direction = 'ltr'; x.textAlign = 'left';
+        x.fillText(t, 70, 215 + i * 78);
+      });
+      x.fillStyle = '#6b7280'; x.font = '500 24px ' + FONT; x.direction = 'rtl'; x.textAlign = 'right';
+      x.fillText('اكتب خطوات الحل كاملة.', w - 40, h - 44);
+    }
+    return c;
+  }
+  function sampleDoc(kind) { return imgDoc(sampleCanvas(kind)); }
+
+  /* ---------- panel container ---------- */
+  var palEl = $('palette'), palB = $('palToggle'), qpanelEl = $('qpanel');
+  qpanels.push(createQPanel($('qsub0'), 0, { name: 'المنطقة العلوية (مثلًا: القوانين)', empty: 'ضع هنا ملف القوانين أو المرجع', sample: 'laws' }));
+  qpanels.push(createQPanel($('qsub1'), 1, { name: 'المنطقة السفلية (مثلًا: السؤال)', empty: 'ضع هنا السؤال', sample: 'question' }));
+  function openQ(show) {
+    qpanelEl.hidden = !show; $('qToggle').setAttribute('aria-pressed', String(show));
+    if (show && narrowMQ.matches) { palEl.hidden = true; palB.setAttribute('aria-pressed', 'false'); }
+    if (show) requestAnimationFrame(function () { qpanels.forEach(function (p) { p.refit(); }); });
+  }
+  $('qToggle').addEventListener('click', function () { openQ(qpanelEl.hidden); });
+  document.addEventListener('paste', function (e) {
+    if (e.target && e.target.tagName === 'INPUT') return;
+    var fs = e.clientData ? null : (e.clipboardData && e.clipboardData.files);
+    if (fs && fs.length && (/^image\//.test(fs[0].type) || fs[0].type === 'application/pdf')) {
+      e.preventDefault();
+      var empties = qpanels.filter(function (p) { return !p.hasDoc(); });
+      var target = empties[0] || activeQ || qpanels[qpanels.length - 1];
+      target.loadFile(fs[0]);
+    }
+  });
+
+  /* ---------- controls ---------- */
+  var hints = {
+    pen: 'ارسم بالقلم أو بإصبعك. اسحب بإصبعين للتمرير', hl: 'مرّر على النص لتمييزه', er: 'امسح ما رسمته',
+    line: 'اسحب لرسم خط مستقيم', arrow: 'اسحب لرسم سهم', rect: 'اسحب لرسم مستطيل',
+    ell: 'اسحب لرسم دائرة أو قطع ناقص', text: 'اضغط على السبورة ثم اكتب. Enter للتثبيت',
+    move: 'اضغط على صورة أو نص لتحريكه. اسحب المربع في زاوية الصورة لتغيير حجمها',
+    hand: 'اسحب لتمرير السبورة للأعلى والأسفل', stamp: ''
+  };
+  var hintEl = $('hint');
+  function setTool(t) {
+    if (t !== 'text') commitText();
+    state.tool = t;
+    if (t !== 'move') sel = null;
+    document.querySelectorAll('[data-tool]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.tool === t)); });
+    if (t !== 'stamp') Array.prototype.forEach.call(gridEl.children, function (b) { b.setAttribute('aria-pressed', 'false'); });
+    hintEl.textContent = hints[t] || '';
+    cv.style.cursor = t === 'text' ? 'text' : t === 'hand' ? 'grab' : t === 'move' ? 'default' : 'crosshair';
+    cv.style.touchAction = t === 'hand' ? 'pan-y' : 'none';
+    updateDel(); if (W) frame();
+  }
+  document.querySelectorAll('[data-tool]').forEach(function (b) { b.addEventListener('click', function () { setTool(b.dataset.tool); }); });
+  document.querySelectorAll('[data-color]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.color = b.dataset.color;
+      document.querySelectorAll('[data-color]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      if (state.tool === 'er' || state.tool === 'hand' || state.tool === 'move') setTool('pen');
+    });
+  });
+  document.querySelectorAll('[data-bg]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.bg = b.dataset.bg;
+      document.querySelectorAll('[data-bg]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      drawBg();
+    });
+  });
+  var sizeEl = $('size'), sizeVal = $('sizeVal');
+  sizeEl.addEventListener('input', function () { state.size = +sizeEl.value; sizeVal.textContent = sizeEl.value; });
+
+  palB.addEventListener('click', function () {
+    var show = palEl.hidden; palEl.hidden = !show; palB.setAttribute('aria-pressed', String(show));
+    if (show && narrowMQ.matches && !qpanelEl.hidden) openQ(false);
+  });
+
+  var undoB = $('undo'), redoB = $('redo');
+  var clearB = $('clear'), clearLbl = $('clearLbl'), clearTimer = null;
+  function updateButtons() { undoB.disabled = !hist.length; redoB.disabled = !redo.length; }
+  function undo() { commitText(); var h = hist.pop(); if (!h) return; applyUndo(h); redo.push(h); afterHist(); }
+  function redoFn() { var h = redo.pop(); if (!h) return; applyRedo(h); hist.push(h); afterHist(); }
+  undoB.addEventListener('click', undo); redoB.addEventListener('click', redoFn);
+  function resetClear() { clearTimer = null; clearB.classList.remove('confirm'); clearLbl.textContent = 'مسح الكل'; }
+  clearB.addEventListener('click', function () {
+    if (!clearTimer) {
+      clearB.classList.add('confirm'); clearLbl.textContent = 'اضغط للتأكيد';
+      clearTimer = setTimeout(resetClear, 3000); return;
+    }
+    clearTimeout(clearTimer); resetClear();
+    commitText(); objs = []; hist = []; redo = []; sel = null; updateDel(); rebuildCache(); frame(); updateButtons();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'text') return;
+    var mod = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+    if (mod && k === 'z' && !e.shiftKey) { e.preventDefault(); undo(); }
+    else if (mod && (k === 'y' || (k === 'z' && e.shiftKey))) { e.preventDefault(); redoFn(); }
+    else if ((e.key === 'Delete' || e.key === 'Backspace') && sel) { e.preventDefault(); deleteSel(); }
+  });
+
+  /* ---------- boot ---------- */
+  function onResize() { layout(false); }
+  if (window.ResizeObserver) new ResizeObserver(onResize).observe(wrap); else window.addEventListener('resize', onResize);
+  function onTheme() { redrawAll(); qpanels.forEach(function (p) { p.annRender(); }); }
+  try { window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', onTheme); } catch (e) {}
+  new MutationObserver(onTheme).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  renderCat(0); setTool('pen'); updateButtons(); layout(true);
+
+  // Start with a sample laws sheet on top and a sample question below, so the two areas can be tried right away.
+  function loadSamples() {
+    qpanels[0].setDoc(sampleDoc('laws'));
+    qpanels[1].setDoc(sampleDoc('question'));
+  }
+  if (!narrowMQ.matches) openQ(true);
+  var fontReady = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+  Promise.race([fontReady, new Promise(function (r) { setTimeout(r, 2000); })]).then(function () {
+    rebuildCache(); frame(); loadSamples();
+  });
+})();
+</script>
+
+</body></html>
